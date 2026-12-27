@@ -709,6 +709,18 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   });
   dlg.addEventListener("close", () => grid.querySelectorAll("video").forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(()=>{}); }));
 })();
+
+/* ---------- Estadísticas (GoatCounter): nombre con el que se cuenta cada clic ---------- */
+(function(){
+  const mark = (el, name) => { if (el) { el.dataset.goatcounterClick = name; el.dataset.goatcounterTitle = name; } };
+  mark($("qBtn"), "Clic: WhatsApp (Cotiza)");
+  mark($("mail"), "Clic: Correo");
+  document.querySelectorAll("#links a").forEach(a => mark(a, "Clic: " + a.textContent + " (Contacto)"));
+  document.querySelectorAll(".vcard[data-i]").forEach(b => { const v = DATA.videos[+b.dataset.i]; mark(b, "Video: " + (v.title || "Vertical " + (shorts.findIndex(x => x.i === +b.dataset.i) + 1))); });
+  document.querySelectorAll("#introGrid .reel-main").forEach(m => mark(m, "Video: " + DATA.intros[+m.dataset.i].title));
+  document.querySelectorAll(".fan").forEach(f => mark(f, "Clic: Ver más videos verticales"));
+})();
 </script>
+<script data-goatcounter="https://puvelato-portafolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
