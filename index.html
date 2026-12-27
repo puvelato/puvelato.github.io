@@ -260,7 +260,7 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><div><a href="#intros">Intros</a><a href="#clientes">Clientes</a><a href="#videos">Videos</a><a href="#sobre-mi">Sobre mí</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a></div></div></nav>
+<nav><div class="wrap"><div><a href="#clientes">Clientes</a><a href="#intros">Intros</a><a href="#videos">Videos</a><a href="#sobre-mi">Sobre mí</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a></div></div></nav>
 
 <header class="hero" id="inicio"><div class="hero-bg" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
   <div class="vt"><span class="vt-num" id="vt">0</span><span class="vt-label">Visitas totales en mis videos</span></div>
@@ -269,16 +269,16 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
   <div class="cta"><a class="btn" href="#videos">Ver videos</a><a class="btn ghost" href="#contacto">Hablemos</a></div>
 </div></header>
 
-<section id="intros"><div class="wrap">
-  <h2>Intros</h2>
-  <p class="sub">Intros con motion graphics y diferentes estilos para tus necesidades.</p>
-  <div class="intro-grid" id="introGrid"></div>
-</div></section>
-
 <section id="clientes"><div class="wrap">
   <h2>Creadores con los que he trabajado</h2>
   <p class="sub">Videos para streamers, youtubers y figuras de las redes.</p>
   <div class="board" id="board"></div>
+</div></section>
+
+<section id="intros"><div class="wrap">
+  <h2>Intros</h2>
+  <p class="sub">Intros con motion graphics y diferentes estilos para tus necesidades.</p>
+  <div class="intro-grid" id="introGrid"></div>
 </div></section>
 
 <section id="videos"><div class="wrap">
@@ -382,9 +382,9 @@ const DATA = {
   // videos:true = al tocar la foto se abren sus videos horizontales (los que tengan ese mismo nombre en client)
   clients: [
     {name:"WestCOL",   img:"assets/westcol.jpg", videos:true},
-    {name:"Aida Victoria Merlano", img:"assets/aida.jpg", videos:true},
     {name:"Pelicanger", img:"assets/pelicanger.jpg", videos:true},
     {name:"Lebriah",   img:"assets/lebriah.jpg", videos:true},
+    {name:"Aida Victoria Merlano", img:"assets/aida.jpg", videos:true},
     {name:"El Muñe",   img:"assets/elmune.jpg", videos:true},
     {name:"SoySpeedy", img:"assets/soyspeedy.jpg", videos:true},
     {name:"La Parce",  img:"assets/laparce.jpg", videos:true},
