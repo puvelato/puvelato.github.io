@@ -6,6 +6,17 @@
 <title>Puvelato — Editor de video</title>
 <meta name="description" content="Edición de video vertical y horizontal para creadores de contenido.">
 <meta name="theme-color" content="#0C0C0C">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puvelato.github.io/">
+<meta property="og:title" content="Puvelato — Editor de video">
+<meta property="og:description" content="Edición de video y motion graphics para creadores de contenido. Mira mis trabajos.">
+<meta property="og:image" content="https://puvelato.github.io/assets/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#0C0C0C;--board:#1B1B1B;--surface:#151515;--line:#2A2A2A;--text:#F2EFE9;--muted:#A19D95;--pink:#E8622C;--blue:#3A3A3A;--orange:#7A4A2E;--paper:#F4F2EC;color-scheme:dark}
@@ -38,8 +49,6 @@ nav a:hover{color:var(--text)}
 .hero .wrap{position:relative;z-index:1}
 .vt{margin:0 0 1.2rem;display:flex;flex-direction:column;gap:.35rem}
 .vt-num{font:clamp(2rem,6vw,3.4rem)/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.vt-num.tick{animation:tick .6s ease}
-@keyframes tick{from{color:var(--pink)}to{color:var(--text)}}
 .vt-label{display:flex;align-items:center;gap:.55rem;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.14em}
 .vt-label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 1.6s infinite}
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(232,98,44,.7)}to{box-shadow:0 0 0 10px rgba(232,98,44,0)}}
@@ -83,6 +92,18 @@ nav a:hover{color:var(--text)}
 .pol .nm{display:flex;align-items:center;justify-content:center;gap:.35rem;font-weight:700;padding:.6rem 0 .3rem}
 .pol svg{width:18px;height:18px;flex:none}
 
+/* Polaroid interactiva: se inclina con el cursor y abre los videos del creador */
+.pol.has{cursor:pointer;position:relative}
+.pol.has::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 55%)}
+@media(hover:hover){.pol.has:hover::after{opacity:1}}
+.pol-cta{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);z-index:1;padding:.3rem .8rem;border-radius:999px;background:var(--pink);color:#0C0C0C;font:700 .8rem/1.4 "DM Sans",system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.cli-h{display:flex;align-items:center;gap:1rem;margin-bottom:1.4rem;padding-right:2.5rem}
+.cli-h img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+.cli-h h2{margin:0}
+.cli-h p{margin:.3rem 0 0;color:var(--muted);font-size:.92rem}
+#cli .vgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin-bottom:0}
+#cli .who{display:none}
+
 /* Videos */
 .vgrid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-bottom:3rem}
 .vgrid.v{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -105,6 +126,9 @@ nav a:hover{color:var(--text)}
 .who::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pink)}
 .views{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
 .views svg{flex:none;color:var(--pink)}
+
+@media(max-width:520px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem .9rem;padding:1.4rem .8rem}.pol{padding:.5rem .5rem .4rem}.pol .nm{font-size:.85rem;line-height:1.25}.pol:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - .45rem)}}
+@media(max-width:350px){.pol .nm{font-size:.74rem}}
 
 /* Servicios */
 .svc{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;padding:2.5rem 0;border-top:1px solid var(--line)}
@@ -172,7 +196,7 @@ body,#servicios{overflow-x:clip}
 .fan:hover .fc.c1,.fan:focus-visible .fc.c1,.fan.open .fc.c1{transform:translateX(-56%) rotate(-12deg)}
 .fan:hover .fc.c2,.fan:focus-visible .fc.c2,.fan.open .fc.c2{transform:translateX(56%) rotate(12deg)}
 .fan-cta{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:5;padding:.5rem 1.1rem;border-radius:999px;background:var(--text);color:#0C0C0C;font-weight:700;font-size:.85rem;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
-#gal{width:min(94vw,1000px);max-width:none;max-height:90vh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px}
+#gal,#cli{width:min(94vw,1000px);max-width:none;max-height:90vh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px}
 .gal-in{padding:2rem 1.5rem 1.5rem;max-height:90vh;overflow:auto}
 .gal-in h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:1.25rem}
 
@@ -236,7 +260,7 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><div><a href="#intros">Intros</a><a href="#videos">Videos</a><a href="#sobre-mi">Sobre mí</a><a href="#servicios">Servicios</a><a href="#clientes">Clientes</a><a href="#contacto">Contacto</a></div></div></nav>
+<nav><div class="wrap"><div><a href="#intros">Intros</a><a href="#clientes">Clientes</a><a href="#videos">Videos</a><a href="#sobre-mi">Sobre mí</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a></div></div></nav>
 
 <header class="hero" id="inicio"><div class="hero-bg" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
   <div class="vt"><span class="vt-num" id="vt">0</span><span class="vt-label">Visitas totales en mis videos</span></div>
@@ -249,6 +273,12 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
   <h2>Intros</h2>
   <p class="sub">Intros con motion graphics y diferentes estilos para tus necesidades.</p>
   <div class="intro-grid" id="introGrid"></div>
+</div></section>
+
+<section id="clientes"><div class="wrap">
+  <h2>Creadores con los que he trabajado</h2>
+  <p class="sub">Videos para streamers, youtubers y figuras de las redes.</p>
+  <div class="board" id="board"></div>
 </div></section>
 
 <section id="videos"><div class="wrap">
@@ -273,11 +303,6 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
   <div id="services"></div>
 </div></section>
 
-<section id="clientes"><div class="wrap">
-  <h2>Creadores con los que he trabajado</h2>
-  <p class="sub">Videos para streamers, youtubers y figuras de las redes.</p>
-  <div class="board" id="board"></div>
-</div></section>
 
 
 
@@ -298,6 +323,8 @@ footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
 
 <dialog id="gal"><button class="x" id="galx" aria-label="Cerrar">✕</button><div class="gal-in"><h2>Videos verticales</h2><div class="vgrid v" id="galGrid"></div></div></dialog>
 
+<dialog id="cli" aria-label="Videos del creador"><button class="x" id="clix" aria-label="Cerrar">✕</button><div class="gal-in" id="cliIn"></div></dialog>
+
 <dialog id="dlg"><button class="x" id="close" aria-label="Cerrar">✕</button><div id="player"></div></dialog>
 
 <script>
@@ -306,6 +333,7 @@ const DATA = {
   verticalesEnVideos: false,   // true = mostrar también los verticales en la sección Videos
   // Visitas totales que se muestran en el inicio (actualízalas de vez en cuando)
   totalViews: 1304713088,
+  minViews: 10000,   // las visitas por debajo de este número no se muestran en las tarjetas
   lead: "Edito videos verticales y horizontales para creadores de contenido.",
   about: [
     "Soy Puvelato, editor de video y motion graphics con 5 años de experiencia. Trabajo con creadores de contenido de toda Latinoamérica.",
@@ -351,16 +379,17 @@ const DATA = {
      loop:"assets/videos/color.mp4"}
   ],
   // img: foto del creador en la carpeta assets/ (si no existe, se muestra la inicial)
+  // videos:true = al tocar la foto se abren sus videos horizontales (los que tengan ese mismo nombre en client)
   clients: [
-    {name:"WestCOL",   img:"assets/westcol.jpg"},
-    {name:"Aida Victoria Merlano", img:"assets/aida.jpg"},
-    {name:"Pelicanger", img:"assets/pelicanger.jpg"},
-    {name:"Lebriah",   img:"assets/lebriah.jpg"},
-    {name:"El Muñe",   img:"assets/elmune.jpg"},
-    {name:"SoySpeedy", img:"assets/soyspeedy.jpg"},
-    {name:"La Parce",  img:"assets/laparce.jpg"},
-    {name:"Say_Guz",   img:"assets/sayguz.jpg"},
-    {name:"MandarriaXL", img:"assets/mandarriaxl.jpg"}
+    {name:"WestCOL",   img:"assets/westcol.jpg", videos:true},
+    {name:"Aida Victoria Merlano", img:"assets/aida.jpg", videos:true},
+    {name:"Pelicanger", img:"assets/pelicanger.jpg", videos:true},
+    {name:"Lebriah",   img:"assets/lebriah.jpg", videos:true},
+    {name:"El Muñe",   img:"assets/elmune.jpg", videos:true},
+    {name:"SoySpeedy", img:"assets/soyspeedy.jpg", videos:true},
+    {name:"La Parce",  img:"assets/laparce.jpg", videos:true},
+    {name:"Say_Guz",   img:"assets/sayguz.jpg", videos:true},
+    {name:"MandarriaXL", img:"assets/mandarriaxl.jpg", videos:true}
   ],
   /* Videos. format: "h" (horizontal) o "v" (vertical)
      src:    archivo corto para la vista previa y reproducción (ej. "assets/videos/westcol.mp4")
@@ -397,6 +426,46 @@ const DATA = {
     {title:"Salva 1 Canción de BAD BUNNY 😰 | Pelicanger reaccionando a PlayQuiz", client:"Pelicanger", views:"214 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=AInJyfsv3dA", cat:"reacciones"},
     {title:"LE FUE INFIEL CON UNA SANDÍA 😂 | Pelicanger Reaccionando a Caso Cerrado", client:"Pelicanger", views:"867 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=wlnKYrdZjoU", cat:"reacciones"},
     {title:"REACCIONANDO A EL ICEBERG DE LA INDIA 💀 | Pelicanger", client:"Pelicanger", views:"769 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=1JemPXbNfbI", cat:"reacciones"},
+    // soloCreador:true = el video sale solo al tocar la foto del creador, no en la sección Videos
+    {title:"LAS MUÑECAS DE LA CHANGUA | Aida Victoria Merlano", client:"Aida Victoria Merlano", views:"587 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=zrPloHpq6oU", soloCreador:true},
+    {title:"TRABAJE EN UN CAR WASH POR UN DIA | Aida Victoria Merlano", client:"Aida Victoria Merlano", views:"175 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=SWHSFpKWtJQ", soloCreador:true},
+    {title:"VISITE MI CIUDAD NATAL 🥹🥹 | Aida Victoria Merlano", client:"Aida Victoria Merlano", views:"44 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=7ayp1iv-dO0", soloCreador:true},
+    {title:"FUI RAPPI POR UN DIA | Aida Victoria Merlano", client:"Aida Victoria Merlano", views:"244 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=Sdp7APnIvDI", soloCreador:true},
+    {title:"YO ME LLAMO CON LA TRIPLE P | La Parce", client:"La Parce", views:"364 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=zrzW10PUr1g", soloCreador:true},
+    {title:"¿QUIEN DECORA MEJOR? Ft. @Pelicanger @Pablots-", client:"La Parce", views:"326 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=e1XYQolD1-w", soloCreador:true},
+    {title:"1 ROLO, 1 CUCUTEÑA, 1 PAISA Y 1 CARTAGÜEÑO 🤯 | La Parce", client:"La Parce", views:"159 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=u3dFsISlYO8", soloCreador:true},
+    {title:"EL VIAJE DE MIS SUEÑOS 😍 VLOG ARGENTINA #1 ft. @Pelicanger", client:"La Parce", views:"59 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=kgeLSct75M4", soloCreador:true},
+    {title:"EL FINAL DE UN VIAJE INCREIBLE 🥹 VLOG ARGENTINA #2", client:"La Parce", views:"31 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=kFy_g1mdaqI", soloCreador:true},
+    {title:"REPRESENTANDO A MI PAIS EN FRANCIA😍🇨🇴 || ESCONDITE EN FRANCIA FT. MUCHOS STREAMERS", client:"La Parce", views:"8.6 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=iZIFcxfriUs", soloCreador:true},
+    {title:"VISITE EL CEMENTERIO DE LA RECOLETA | ARGENTINA | La Parce", client:"La Parce", views:"6.9 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=oH-gj51L1MQ", soloCreador:true},
+    {title:"😠EL INICIO DE UNA GRAN RIVALIDAD 😠 | ft. muchos streamers | La Parce", client:"La Parce", views:"3.9 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=uTYSkvbg17Q", soloCreador:true},
+    {title:"DE VUELTON EN CHONGQING | IRL | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=VAAU2dzdzUU", soloCreador:true},
+    {title:"LO QUE NO SE VIO DEL CAMPING | Anecdatario | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=JxQOrkda2DI", soloCreador:true},
+    {title:"ERA ADICTO A ESTO CUANDO JOVEN | Anecdatario | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ComhVVKgreg", soloCreador:true},
+    {title:"EL ALMA DE UN NIÑO LO ASUSTO | Terror | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=1euFgsARrrI", soloCreador:true},
+    {title:"NOS FUIMOS DE CAMPING | Vlog | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=Nhacq0rGOjA", soloCreador:true},
+    {title:"COSAS DARK DE TEMU | Unboxing | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=RH_hFDUPpqI", soloCreador:true},
+    {title:"CURSO DE ORATORIA #1 Muletillas | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=oRpnE1-uWqk", soloCreador:true},
+    {title:"ARMANDO LA NUEVA PC *sale bien* | Tutorial | El Muñe", client:"El Muñe", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ZeDIAlD1r0s", soloCreador:true},
+    {title:"REVIVIENDO EL WHISPER CHALLENGE", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=gkh4Nhy7gxE", soloCreador:true},
+    {title:"CONOCÍ EL PARQUE DE MARIO BROS 🥰", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=euClfNT0c8s", soloCreador:true},
+    {title:"VISITÉ LOS PARQUES DE ORLANDO", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=LfyCl4ahLv0", soloCreador:true},
+    {title:"FUI A BOGOTA Y PASO ESTO... 👀", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=8jM4kXpL-sg", soloCreador:true},
+    {title:"ABECEDARIO COLOMBIANO 😂", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=5PLKVliqHjA", soloCreador:true},
+    {title:"COMPRANDO MAQUILLAJE POR PRIMERA VEZ 😍", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=EWN9LU691Fo", soloCreador:true},
+    {title:"VIDEOS LEGENDARIOS DE COLOMBIA 😂", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ZbhmM_XBT1E", soloCreador:true},
+    {title:"LES PRESENTO MI CARRO 😱❤️", client:"Say_Guz", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=fvoYGLpibSg", soloCreador:true},
+    {title:"Si se me cae el pastel, MUERO", client:"MandarriaXL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=9RPB_5a-vMU", soloCreador:true},
+    {title:"Mientras Más lo Alimento… Más HAMBRE Tiene", client:"MandarriaXL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=E95Sds2F72c", soloCreador:true},
+    {title:"El Día 23, Mi Mamá Ya No Era HUMANA…", client:"MandarriaXL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=aKRcQnXkHvM", soloCreador:true},
+    {title:"Le Vendí un Helado a ALGO que No Era Humano…", client:"MandarriaXL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=Xrw0DQqBAiI", soloCreador:true},
+    {title:"MI SETUP DEFINITIVO 2027 WESTCOL: el MEJOR de LATINOAMÉRICA 🔥 | WESTCOL EXCLUSIVE", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=d7wKucXdKJY", soloCreador:true},
+    {title:"TUVE 1 CITA CON UN ROBOT HUMANO | WESTCOL CHINA TOUR EP. 8", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=N8kaD2nXkt0", soloCreador:true},
+    {title:"POR AQUÍ PASABAN LOS DRAGONES | WESTCOL CHINA TOUR EP. 5", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=m1cAZ1o3QwY", soloCreador:true},
+    {title:"ME GASTÉ 120.000 DÓLARES EN LA CASA DE UN BILLONARIO EN SHANGHÁI | WESTCOL CHINA TOUR EP. 7", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=5Tz09YxbHjM", soloCreador:true},
+    {title:"CONOCÍ A LOS ENTRENADORES DE GOKU | WESTCOL CHINA TOUR EP. 4", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=CWm4XMYU9oc", soloCreador:true},
+    {title:"VISITÉ A GOKU EN SU PLANETA | WESTCOL CHINA TOUR EP. 3", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=pCrlK3-XCHY", soloCreador:true},
+    {title:"ME CONVIERTO EN UN ROBOT PARA SUBIR LAS MONTAÑAS DE AVATAR | WESTCOL CHINA TOUR EP. 2", client:"WestCOL", views:"", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ZOC4aR912DQ", soloCreador:true},
     // Verticales: los 3 primeros van en la baraja y todos salen en la galería
     {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-01.mp4", poster:"assets/posters/short-01.jpg", yt:""},
     {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-02.mp4", poster:"assets/posters/short-02.jpg", yt:""},
@@ -410,9 +479,10 @@ const DATA = {
     {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-10.mp4", poster:"assets/posters/short-10.jpg", yt:""}
     // Vertical (Shorts): {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"", poster:"", yt:"https://www.youtube.com/shorts/XXXXXXXXXXX"}
   ],
+  // prev = versión corta y liviana, sin sonido, que se ve en la página; src = la completa, que solo carga al tocarla
   intros: [
-    {title:"Intro Lebriah", src:"assets/videos/intro-01.mp4", poster:"assets/posters/intro-01.jpg"},
-    {title:"Intro Pelicanger", src:"assets/videos/intro-02.mp4", poster:"assets/posters/intro-02.jpg"}
+    {title:"Intro Lebriah", src:"assets/videos/intro-01.mp4", prev:"assets/videos/intro-01-prev.mp4", poster:"assets/posters/intro-01.jpg"},
+    {title:"Intro Pelicanger", src:"assets/videos/intro-02.mp4", prev:"assets/videos/intro-02-prev.mp4", poster:"assets/posters/intro-02.jpg"}
   ],
   email: "puvelato.contacto@gmail.com",
   links: [
@@ -432,7 +502,7 @@ $("tools").innerHTML = (DATA.tools||[]).map(t => '<div class="tool rv"><div clas
 $("stats").innerHTML = DATA.stats.map(s => '<div class="stat"><b>' + esc(s.t) + "</b><span>" + esc(s.d) + "</span></div>").join("");
 
 $("board").innerHTML = DATA.clients.map(c =>
-  '<div class="pol rv" style="transition-delay:' + (DATA.clients.indexOf(c) % 4) * 80 + 'ms"><div class="ph">' + esc(c.name[0]) + '<img src="' + esc(c.img) + '" alt="' + esc(c.name) + '" loading="lazy" onerror="this.remove()" onload="this.style.opacity=1"></div>' +
+  '<div class="pol rv' + (c.videos ? ' has" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Ver videos de ' + esc(c.name) + '" data-c="' + DATA.clients.indexOf(c) : "") + '" style="transition-delay:' + (DATA.clients.indexOf(c) % 4) * 80 + 'ms"><div class="ph">' + esc(c.name[0]) + '<img src="' + esc(c.img) + '" alt="' + esc(c.name) + '" loading="lazy" onerror="this.remove()" onload="this.style.opacity=1">' + (c.videos ? '<span class="pol-cta">' + (DATA.videos.filter(v => v.format === "h" && v.client === c.name).length === 1 ? "Ver video" : "Ver videos") + '</span>' : "") + '</div>' +
   '<div class="nm">' + esc(c.name) + check + "</div></div>").join("");
 
 // Acepta el link completo de YouTube (normal, corto o Shorts) o solo el ID
@@ -446,7 +516,7 @@ function card(v, i, n = i){
 // Horizontales por apartado (los que no tengan una cat de la lista salen al final, en "Más videos")
 const cats = DATA.categorias || [];
 $("vh").innerHTML = [...cats, {id:null, name:"Más videos"}].map(c => {
-  const list = DATA.videos.map((v,i) => ({v,i})).filter(x => x.v.format === "h" && (c.id ? x.v.cat === c.id : !cats.some(k => k.id === x.v.cat)));
+  const list = DATA.videos.map((v,i) => ({v,i})).filter(x => x.v.format === "h" && !x.v.soloCreador && (c.id ? x.v.cat === c.id : !cats.some(k => k.id === x.v.cat)));
   return list.length ? "<h3>" + esc(c.name) + '</h3><div class="vgrid">' + list.map((x,n) => card(x.v, x.i, n)).join("") + "</div>" : "";
 }).join("");
 $("vv").innerHTML = DATA.verticalesEnVideos ? DATA.videos.map((v,i) => v.format === "v" ? card(v,i) : "").join("") : "";   // false = los verticales solo salen en la baraja y su galería
@@ -552,6 +622,33 @@ document.querySelectorAll(".reel").forEach(el => initReel(el, DATA.services[+el.
 
 // Galería de todos los videos verticales + comportamiento del abanico
 $("galGrid").innerHTML = shorts.map(x => card(x.v, x.i)).join("");
+const numViews = s => { if (typeof s === "number") return s; const m = String(s).replace(",", ".").match(/[\d.]+/); return m ? parseFloat(m[0]) * (/mill/i.test(s) ? 1e6 : /mil\b/i.test(s) ? 1e3 : 1) : 0; };
+// Videos de cada creador (clients con videos:true): una ficha por creador, y se muestra la que se toque, del más visto al menos visto (sin visitas, al final)
+const cli = $("cli");
+$("cliIn").innerHTML = DATA.clients.map((c, k) => {
+  if (!c.videos) return "";
+  const vs = DATA.videos.map((v, i) => ({v, i})).filter(o => o.v.format === "h" && o.v.client === c.name).sort((a, b) => numViews(b.v.views) - numViews(a.v.views));
+  const cnt = vs.length + (vs.length === 1 ? " video" : " videos");
+  return '<div data-c="' + k + '" hidden><div class="cli-h"><img src="' + esc(c.img) + '" alt="" loading="lazy"><div><h2>' + esc(c.name) + "</h2><p>" + cnt + '</p></div></div><div class="vgrid">' +
+    vs.map((o, n) => card(o.v, o.i, n)).join("") + "</div></div>";
+}).join("");
+const closeCli = () => { if (!cli.open || cli.classList.contains("out")) return; cli.classList.add("out"); setTimeout(() => { cli.close(); cli.classList.remove("out"); }, 200); };
+$("clix").onclick = closeCli;
+cli.addEventListener("cancel", e => { e.preventDefault(); closeCli(); });
+cli.addEventListener("click", e => { if (e.target === cli) closeCli(); });
+document.querySelectorAll(".pol.has").forEach(p => {
+  const open = () => { [...$("cliIn").children].forEach(d => d.hidden = d.dataset.c !== p.dataset.c); cli.showModal(); $("cliIn").scrollTop = 0; };
+  p.addEventListener("click", open);
+  p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  p.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const r = p.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    p.style.transform = "perspective(700px) rotateX(" + (.5 - y) * 16 + "deg) rotateY(" + (x - .5) * 16 + "deg) scale(1.06)";
+    p.style.setProperty("--mx", x * 100 + "%"); p.style.setProperty("--my", y * 100 + "%");
+  });
+  p.addEventListener("pointerleave", () => { p.style.transform = ""; });
+});
 const gal = $("gal");
 const closeGal = () => { if (!gal.open || gal.classList.contains("out")) return; gal.classList.add("out"); setTimeout(() => { gal.close(); gal.classList.remove("out"); }, 200); };
 $("galx").onclick = closeGal;
@@ -580,7 +677,7 @@ document.querySelectorAll(".fan").forEach(f => {
 const fmtViews = n => new Intl.NumberFormat("es", {notation:"compact", maximumFractionDigits:1}).format(n) + " visitas";
 const eye = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function meta(i){
-  const v = DATA.videos[i], hasViews = v.views !== undefined && v.views !== "";
+  const v = DATA.videos[i], hasViews = v.views !== undefined && v.views !== "" && numViews(v.views) >= (DATA.minViews || 0);
   document.querySelectorAll('.vcard[data-i="' + i + '"]').forEach(b => {
     const el = b.nextElementSibling; if (!el) return;
     el.innerHTML = (v.client ? '<span class="who">' + esc(v.client) + "</span>" : "") +
@@ -655,24 +752,16 @@ $("mail").href = "mailto:" + DATA.email;
 $("links").innerHTML = DATA.links.map(l => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>").join("");
 $("foot").textContent = "© " + new Date().getFullYear() + " Puvelato · Midline CO";
 
-// Contador de visitas totales: sube de 0 al total y luego avanza de a poco
+// Contador de visitas totales: sube de 0 al total y se queda ahí
 const vt = $("vt"), fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-let total = DATA.totalViews;
-function ticks(){
-  setTimeout(() => {
-    total += 1 + Math.floor(Math.random() * 4);
-    vt.textContent = fmtN(total);
-    vt.classList.remove("tick"); void vt.offsetWidth; vt.classList.add("tick");
-    ticks();
-  }, 1200 + Math.random() * 2400);
-}
+const total = DATA.totalViews;
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) vt.textContent = fmtN(total);
 else {
   const t0 = performance.now(), D = 2000, base = total;
   (function step(t){
     const p = Math.min(1, (t - t0) / D);
     vt.textContent = fmtN(Math.round(base * (1 - Math.pow(1 - p, 4))));
-    if (p < 1) requestAnimationFrame(step); else ticks();
+    if (p < 1) requestAnimationFrame(step);
   })(t0);
 }
 
@@ -698,7 +787,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 (function(){
   const list = DATA.intros || [], grid = $("introGrid");
   if (!list.length){ $("intros").hidden = true; const n = document.querySelector('nav a[href="#intros"]'); if (n) n.hidden = true; return; }
-  grid.innerHTML = list.map((it,i)=>'<div class="reel-main" role="button" tabindex="0" data-i="'+i+'" aria-label="Ver '+esc(it.title)+' con sonido"><video src="'+esc(it.src)+'" poster="'+esc(it.poster||"")+'" muted loop playsinline preload="metadata"></video><span class="reel-tag">'+esc(it.title)+'</span><span class="reel-hint">Clic para ver con sonido</span></div>').join("");
+  grid.innerHTML = list.map((it,i)=>'<div class="reel-main" role="button" tabindex="0" data-i="'+i+'" aria-label="Ver '+esc(it.title)+' con sonido"><video src="'+esc(it.prev||it.src)+'" poster="'+esc(it.poster||"")+'" muted loop playsinline preload="metadata"></video><span class="reel-tag">'+esc(it.title)+'</span><span class="reel-hint">Clic para ver con sonido</span></div>').join("");
   const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target.querySelector("video"); if (e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }), {threshold:.35});
   grid.querySelectorAll(".reel-main").forEach(m => {
     io.observe(m);
@@ -717,6 +806,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   document.querySelectorAll("#links a").forEach(a => mark(a, "Clic: " + a.textContent + " (Contacto)"));
   document.querySelectorAll(".vcard[data-i]").forEach(b => { const v = DATA.videos[+b.dataset.i]; mark(b, "Video: " + (v.title || "Vertical " + (shorts.findIndex(x => x.i === +b.dataset.i) + 1))); });
   document.querySelectorAll("#introGrid .reel-main").forEach(m => mark(m, "Video: " + DATA.intros[+m.dataset.i].title));
+  document.querySelectorAll(".pol.has").forEach(p => mark(p, "Clic: Creador " + DATA.clients[+p.dataset.c].name));
   document.querySelectorAll(".fan").forEach(f => mark(f, "Clic: Ver más videos verticales"));
 })();
 </script>
