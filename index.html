@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puvelato — Editor de video</title>
+<meta name="description" content="Edición de video vertical y horizontal para creadores de contenido.">
+<meta name="theme-color" content="#0C0C0C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0C0C0C;--board:#1B1B1B;--surface:#151515;--line:#2A2A2A;--text:#F2EFE9;--muted:#A19D95;--pink:#E8622C;--blue:#3A3A3A;--orange:#7A4A2E;--paper:#F4F2EC;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.6 "DM Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+h1,h2{font-family:"Anton",Impact,"Arial Narrow",sans-serif;font-weight:400;margin:0;line-height:.98;text-transform:uppercase;letter-spacing:.005em}
+h2{font-size:clamp(2.4rem,6.5vw,4.4rem);margin-bottom:.6rem}
+.sub{color:var(--muted);margin:0 0 1.75rem;max-width:60ch}
+section{padding:4rem 0}
+
+nav{position:sticky;top:0;z-index:20;background:rgba(12,12,12,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:flex-end;align-items:center;height:58px}
+nav b a.logo{display:block;margin:0;transition:opacity .2s}
+nav b a.logo:hover{opacity:.75}
+nav b img{display:block;height:34px;width:auto}
+nav b{text-transform:uppercase;letter-spacing:.04em;font-family:"Anton",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:1.3rem;text-decoration:none}
+nav a{text-decoration:none;color:var(--muted);margin-left:1.2rem;font-size:.95rem}
+nav a:hover{color:var(--text)}
+
+/* Hero con grano */
+.hero{position:relative;padding:5rem 0 4.5rem;overflow:hidden;
+  background:var(--bg)}
+.hero::after{content:"";position:absolute;inset:0;opacity:.28;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .wrap{position:relative;z-index:1}
+.vt{margin:0 0 1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.vt-num{font:clamp(2rem,6vw,3.4rem)/1 "Anton",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.vt-num.tick{animation:tick .6s ease}
+@keyframes tick{from{color:var(--pink)}to{color:var(--text)}}
+.vt-label{display:flex;align-items:center;gap:.55rem;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.14em}
+.vt-label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 1.6s infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(232,98,44,.7)}to{box-shadow:0 0 0 10px rgba(232,98,44,0)}}
+.hero h1{font-size:clamp(4.2rem,18vw,11.5rem);line-height:.92}
+.hero h1 sup{font-size:.2em;font-family:"DM Sans",sans-serif;vertical-align:top}
+.hero p.lead{font-size:1.2rem;max-width:46ch;margin:1.5rem 0 0}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
+.btn{display:inline-block;padding:.75rem 1.4rem;border-radius:999px;background:var(--text);color:#0C0C0C;font-weight:700;text-decoration:none;border:2px solid var(--text);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border-color:var(--text);color:var(--text)}
+
+.hero{padding:6.5rem 0 7.5rem}
+.hero-bg{position:absolute;inset:-3%;background:url("assets/portada.jpg") 62% 30%/cover no-repeat;animation:kb 26s ease-in-out infinite alternate;z-index:0;filter:saturate(.62) contrast(1.07) brightness(.96)}
+.hero-shade{position:absolute;inset:0;z-index:0;background:
+  linear-gradient(180deg,rgba(12,12,12,.55) 0%,rgba(12,12,12,.15) 38%,rgba(12,12,12,.7) 78%,var(--bg) 100%),
+  linear-gradient(90deg,rgba(12,12,12,.9) 0%,rgba(12,12,12,.55) 42%,rgba(12,12,12,.08) 100%),
+  radial-gradient(50% 70% at 6% 100%,rgba(232,98,44,.14),transparent 65%)}
+@media(max-width:520px){nav a{margin:0 .3rem;font-size:.8rem;white-space:nowrap}nav b a.logo{margin:0}nav b img{height:28px}}
+@media(max-width:370px){nav a{margin:0 .2rem;font-size:.74rem}nav b img{height:24px}nav .wrap{padding:0 .8rem}}
+@media(max-width:350px){nav a{margin:0 .12rem;font-size:.66rem}nav b img{height:20px}nav .wrap{padding:0 .5rem}}
+@keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-1.2%,-1%,0)}}
+@media(max-width:760px){.hero{padding:5rem 0 6rem}.hero-bg{background-position:72% 20%}.hero-shade{background:linear-gradient(180deg,rgba(12,12,12,.7) 0%,rgba(12,12,12,.55) 45%,var(--bg) 100%),radial-gradient(60% 60% at 10% 100%,rgba(232,98,44,.12),transparent 65%)}}
+
+/* Sobre mí */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:2.5rem;align-items:start}
+.about p{color:var(--muted);margin:0 0 1rem;max-width:58ch}
+.stats{display:grid;gap:.75rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem}
+.stat b{display:block;font-size:1.05rem}
+.stat span{color:var(--muted);font-size:.92rem}
+
+/* Clientes: polaroids sobre pizarra */
+.board{background:var(--board);border-radius:16px;padding:2rem 1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2rem 1.25rem;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+.pol{background:var(--paper);color:#15141C;padding:.7rem .7rem .5rem;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.5);transform:rotate(var(--r,-3deg));transition:transform .2s}
+.pol:nth-child(even){--r:3deg}.pol:nth-child(3n){--r:-1.5deg}
+.pol:hover{transform:rotate(0) scale(1.05);z-index:2;position:relative}
+.pol .ph{aspect-ratio:1;background:linear-gradient(135deg,var(--pink),var(--blue));display:grid;place-items:center;font:2.6rem "Anton",Impact,"Arial Narrow",sans-serif;color:#fff;overflow:hidden}
+.pol .ph{position:relative}
+.pol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.pol .nm{display:flex;align-items:center;justify-content:center;gap:.35rem;font-weight:700;padding:.6rem 0 .3rem}
+.pol svg{width:18px;height:18px;flex:none}
+
+/* Videos */
+.vgrid{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-bottom:3rem}
+.vgrid.v{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.vcard{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;color:inherit;text-align:left;aspect-ratio:16/9;
+  background:linear-gradient(135deg,var(--surface),#222222)}
+.vgrid.v .vcard{aspect-ratio:9/16}
+.vcard video,.vcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard .t:empty{display:none}
+.vcard .t{position:absolute;left:0;right:0;bottom:0;padding:2rem .9rem .8rem;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:700}
+.vcard{transition:transform .25s,border-color .25s,box-shadow .25s}
+.vcard:hover{border-color:var(--pink);transform:translateY(-4px);box-shadow:0 14px 34px rgba(232,98,44,.25)}
+.vcard video,.vcard img{transition:transform .5s}
+.vcard:hover img,.vcard:hover video{transform:scale(1.05)}
+.vcard .pl{position:absolute;left:50%;top:46%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(242,239,233,.94);box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+.vcard .pl::before{content:"";position:absolute;left:23px;top:18px;border-left:17px solid #0C0C0C;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.vcard:hover .pl,.vcard:focus-visible .pl{opacity:1;transform:scale(1)}
+@media(hover:none){.vcard .pl{opacity:.9;transform:scale(.85)}}
+.vmeta{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .7rem;margin:.7rem .1rem 0}
+.who{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:.92rem}
+.who::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.views{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.views svg{flex:none;color:var(--pink)}
+
+/* Servicios */
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;padding:2.5rem 0;border-top:1px solid var(--line)}
+.svc:nth-child(even) .svc-media{order:-1}
+.svc-n{color:var(--pink);font:1.1rem "Anton",Impact,sans-serif;letter-spacing:.08em}
+.svc h3{font-family:"Anton",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1;text-transform:uppercase;margin:.3rem 0 .9rem}
+.svc p{color:var(--muted);margin:0 0 1.1rem;max-width:48ch}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem;padding:0;margin:0}
+.tags li{list-style:none;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-size:.85rem;background:var(--surface)}
+.svc-media{width:100%;justify-self:center}
+.svc-media.v{max-width:270px}
+.svc-media .vcard{aspect-ratio:16/9}
+.svc-media.v .vcard,.svc-media.v .cmp,.svc-media.v .ex-empty{aspect-ratio:9/16}
+.ex-empty{aspect-ratio:16/9;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:.9rem;background:linear-gradient(135deg,var(--surface),#222222)}
+.cmp{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y;user-select:none;cursor:ew-resize;--p:50%}
+.lay{position:absolute;inset:0}
+.lay video,.lay img,.lay .fake{width:100%;height:100%;object-fit:cover;display:block}
+.lay.b{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.lay.a .fake{background:linear-gradient(135deg,var(--pink),var(--blue),var(--orange))}
+.lay.b .fake{background:linear-gradient(135deg,#6b6a76,#34333f)}
+.cl{position:absolute;bottom:.7rem;padding:.2rem .6rem;border-radius:999px;background:rgba(12,12,12,.75);font-size:.72rem;letter-spacing:.12em;font-weight:700;pointer-events:none}
+.cl.cb{left:.7rem}.cl.ca{right:.7rem}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;display:grid;place-items:center;outline-offset:-4px}
+.cmp-h::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:#fff;box-shadow:0 0 10px rgba(0,0,0,.5)}
+.cmp-h::after{content:"↔";position:relative;width:40px;height:40px;border-radius:50%;background:#fff;color:#0C0C0C;display:grid;place-items:center;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+@media(max-width:760px){.svc{grid-template-columns:1fr;gap:1.5rem}.svc:nth-child(even) .svc-media{order:0}}
+
+.vloop{aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.vloop video{display:block;width:100%;height:100%;object-fit:cover}
+.svc-media.v .vloop{aspect-ratio:9/16}
+
+/* Reproductor de varios videos (Motion graphics) */
+.svc.wide{grid-template-columns:1fr 1.45fr}
+.svc.wide:nth-child(even){grid-template-columns:1.45fr 1fr}
+.reel{width:100%}
+.reel-main{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.reel-main video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.reel-tag{position:absolute;left:.8rem;top:.8rem;padding:.3rem .85rem;border-radius:999px;background:rgba(12,12,12,.78);backdrop-filter:blur(6px);font-size:.8rem;font-weight:700;letter-spacing:.03em}
+.reel-tag.swap{animation:tagin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes tagin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.reel-hint{position:absolute;right:.8rem;bottom:.9rem;padding:.25rem .7rem;border-radius:999px;background:rgba(12,12,12,.75);font-size:.75rem;opacity:0;transition:opacity .25s}
+.reel-main:hover .reel-hint,.reel-main:focus-visible .reel-hint{opacity:1}
+.reel-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)}
+.reel-bar b{display:block;height:100%;width:0;background:var(--pink);transition:width .3s linear}
+.reel-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.7rem}
+.reel-th{position:relative;aspect-ratio:16/9;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;background:var(--surface);color:#fff;opacity:.55;transition:opacity .2s,border-color .2s,transform .2s}
+.reel-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel-th span{position:absolute;left:0;right:0;bottom:0;padding:1rem .45rem .3rem;font-size:.68rem;font-weight:700;text-align:left;line-height:1.1;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.reel-th:hover{opacity:1;transform:translateY(-2px)}
+.reel-th.on{opacity:1;border-color:var(--pink)}
+@media(max-width:760px){.svc.wide,.svc.wide:nth-child(even){grid-template-columns:1fr}.reel-strip{gap:.4rem}.reel-th span{font-size:.58rem;padding:.8rem .3rem .25rem}}
+
+/* Abanico de videos verticales */
+body,#servicios{overflow-x:clip}
+.svc-media.fan-on{max-width:340px}
+.fan{position:relative;width:100%;aspect-ratio:1/1.14;outline-offset:6px;border-radius:14px}
+.fan.has{cursor:pointer}
+.fc{position:absolute;left:22%;top:2%;width:56%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.5);background:var(--surface);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.fc video,.fc img,.fc iframe,.fc .fake{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.fc iframe{pointer-events:none}
+.fc.c0{z-index:3}
+.fc.c1{z-index:2;transform:translateX(-8%) rotate(-5deg)}
+.fc.c2{z-index:1;transform:translateX(8%) rotate(5deg)}
+.fan:hover .fc.c0,.fan:focus-visible .fc.c0,.fan.open .fc.c0{transform:translateY(-3%) scale(1.04)}
+.fan:hover .fc.c1,.fan:focus-visible .fc.c1,.fan.open .fc.c1{transform:translateX(-56%) rotate(-12deg)}
+.fan:hover .fc.c2,.fan:focus-visible .fc.c2,.fan.open .fc.c2{transform:translateX(56%) rotate(12deg)}
+.fan-cta{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:5;padding:.5rem 1.1rem;border-radius:999px;background:var(--text);color:#0C0C0C;font-weight:700;font-size:.85rem;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#gal{width:min(94vw,1000px);max-width:none;max-height:90vh;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px}
+.gal-in{padding:2rem 1.5rem 1.5rem;max-height:90vh;overflow:auto}
+.gal-in h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:1.25rem}
+
+/* Animaciones */
+.rv{opacity:0;translate:0 26px;transition:opacity .7s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;translate:0 0}
+.pol.rv{transition:transform .2s,opacity .7s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero h1{animation:drop .9s cubic-bezier(.2,.8,.2,1) both}
+.hero .vt,.hero p.lead,.hero .cta{animation:up .7s ease both}
+.hero p.lead{animation-delay:.25s}.hero .cta{animation-delay:.4s}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes out{to{opacity:0;transform:translateY(16px) scale(.96)}}
+dialog[open]{animation:pop .38s cubic-bezier(.2,.9,.3,1.15)}
+dialog[open]::backdrop{animation:fade .38s ease;backdrop-filter:blur(6px)}
+dialog.out{animation:out .2s ease forwards}
+.hint{color:var(--muted);font-size:.9rem;margin:-1rem 0 1.5rem}
+h3{font-size:1.15rem;margin:0 0 1rem}
+
+dialog{border:0;padding:0;background:#000;border-radius:12px;max-width:min(92vw,960px);width:100%;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog video,dialog iframe{display:block;width:100%;max-height:85vh;aspect-ratio:16/9;border:0;background:#000}
+dialog.vert{max-width:min(92vw,400px)}
+dialog.vert video,dialog.vert iframe{aspect-ratio:9/16}
+.x{position:absolute;top:.5rem;right:.5rem;z-index:2;background:rgba(0,0,0,.7);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer}
+
+
+
+/* Intros */
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1.2rem;margin-top:1.4rem}
+.intro-grid .reel-main:hover{border-color:var(--pink)}
+
+/* Herramientas */
+.tools{margin-top:2.6rem}
+.tools h3{font:1.4rem "Anton",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 1rem}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem}
+.tool{display:flex;align-items:center;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;transition:border-color .2s,transform .2s}
+.tool:hover{border-color:#555;transform:translateY(-2px)}
+.tool-ic{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--text);font:1.35rem "Anton",Impact,sans-serif;letter-spacing:.02em}
+.tool b{display:block;font-size:1rem}
+.tool-lv{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;color:var(--muted);font-size:.85rem}
+.tool-dots{display:flex;gap:3px}
+.tool-dots i{width:14px;height:5px;border-radius:3px;background:var(--line)}
+.tool-dots i.on{background:var(--pink)}
+.quote{border-top:1px solid var(--line)}
+.quote .btn{margin-top:1rem}
+
+/* Contacto */
+.contact{border-top:1px solid var(--line)}
+.contact .mail{font:clamp(1.4rem,5vw,2.8rem) "Anton",Impact,"Arial Narrow",sans-serif;text-decoration:none;word-break:break-all}
+.contact .mail:hover{color:var(--pink)}
+.links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
+.links a{border:1px solid var(--line);border-radius:999px;padding:.5rem 1.1rem;text-decoration:none;color:var(--muted)}
+.links a:hover{color:var(--text);border-color:var(--pink)}
+footer{color:var(--muted);font-size:.88rem;padding:1.5rem 0 2.5rem}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+@media(min-width:521px) and (max-width:760px){nav a{margin-left:.8rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;translate:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><div><a href="#intros">Intros</a><a href="#videos">Videos</a><a href="#sobre-mi">Sobre mí</a><a href="#servicios">Servicios</a><a href="#clientes">Clientes</a><a href="#contacto">Contacto</a></div></div></nav>
+
+<header class="hero" id="inicio"><div class="hero-bg" aria-hidden="true"></div><div class="hero-shade" aria-hidden="true"></div><div class="wrap">
+  <div class="vt"><span class="vt-num" id="vt">0</span><span class="vt-label">Visitas totales en mis videos</span></div>
+  <h1>Puvelato<sup>™</sup></h1>
+  <p class="lead" id="lead"></p>
+  <div class="cta"><a class="btn" href="#videos">Ver videos</a><a class="btn ghost" href="#contacto">Hablemos</a></div>
+</div></header>
+
+<section id="intros"><div class="wrap">
+  <h2>Intros</h2>
+  <p class="sub">Intros con motion graphics y diferentes estilos para tus necesidades.</p>
+  <div class="intro-grid" id="introGrid"></div>
+</div></section>
+
+<section id="videos"><div class="wrap">
+  <h2>Videos</h2>
+  <p class="hint">Pasa el cursor sobre un video para ver la vista previa. Toca o haz clic para verlo completo.</p>
+  <div id="vh"></div>
+  <h3>Vertical · TikTok, Reels y Shorts</h3>
+  <div class="vgrid v" id="vv"></div>
+</div></section>
+
+<section id="sobre-mi"><div class="wrap">
+  <h2>Sobre mí</h2>
+  <div class="about">
+    <div id="about"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="tools"><h3>Herramientas</h3><div class="tool-grid" id="tools"></div></div>
+</div></section>
+
+<section id="servicios"><div class="wrap">
+  <h2>Servicios</h2>
+  <p class="sub">Lo que puedo hacer por tu canal.</p>
+  <div id="services"></div>
+</div></section>
+
+<section id="clientes"><div class="wrap">
+  <h2>Creadores con los que he trabajado</h2>
+  <p class="sub">Videos para streamers, youtubers y figuras de las redes.</p>
+  <div class="board" id="board"></div>
+</div></section>
+
+
+
+<section id="cotizar" class="quote"><div class="wrap">
+  <h2>Cotiza tu video</h2>
+  <p class="sub">Cuéntame qué necesitas y te respondo con el precio.</p>
+  <a class="btn" id="qBtn" target="_blank" rel="noopener">Cotiza por WhatsApp</a>
+</div></section>
+
+<section id="contacto" class="contact"><div class="wrap">
+  <h2>¿Quieres subir tu contenido al próximo nivel?</h2>
+  <p class="sub">Cuéntame qué tipo de video necesitas y para qué plataforma.</p>
+  <a class="mail" id="mail"></a>
+  <div class="links" id="links"></div>
+</div></section>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<dialog id="gal"><button class="x" id="galx" aria-label="Cerrar">✕</button><div class="gal-in"><h2>Videos verticales</h2><div class="vgrid v" id="galGrid"></div></div></dialog>
+
+<dialog id="dlg"><button class="x" id="close" aria-label="Cerrar">✕</button><div id="player"></div></dialog>
+
+<script>
+/* ============ EDITA SOLO ESTA PARTE ============ */
+const DATA = {
+  verticalesEnVideos: false,   // true = mostrar también los verticales en la sección Videos
+  // Visitas totales que se muestran en el inicio (actualízalas de vez en cuando)
+  totalViews: 1304713088,
+  lead: "Edito videos verticales y horizontales para creadores de contenido.",
+  about: [
+    "Soy Puvelato, editor de video y motion graphics con 5 años de experiencia. Trabajo con creadores de contenido de toda Latinoamérica.",
+    "Me especializo en videos largos para YouTube y shorts, donde sumo animaciones, motion graphics, 3D y colorimetría.",
+    "Soy ágil, entrego a tiempo y mantengo un buen ritmo de trabajo."
+  ],
+  // Herramientas: level de 1 a 5, y levelText es lo que se lee
+  tools: [
+    {icon:"Pr", name:"Adobe Premiere Pro", level:5, levelText:"Nivel alto"},
+    {icon:"Ae", name:"After Effects",      level:4, levelText:"Nivel medio-alto"},
+    {icon:"Ps", name:"Photoshop",          level:5, levelText:"Nivel alto"},
+    {icon:"Bl", name:"Blender",            level:3, levelText:"Nivel medio"}
+  ],
+  stats: [
+    {t:"5 años", d:"De experiencia editando"},
+    {t:"Latinoamérica", d:"Creadores de toda la región"},
+    {t:"Formatos", d:"YouTube largo y shorts"},
+    {t:"Extras", d:"Animación, motion, 3D y colorimetría"}
+  ],
+  /* Servicios. Cada uno puede llevar un ejemplo:
+     example: {src:"assets/videos/ejemplo.mp4", poster:"", yt:""}  → archivo de video corto (se ve en bucle) o link de YouTube/Shorts (se abre al hacer clic)
+     compare: antes y después de color → {before:{src:"", poster:""}, after:{src:"", poster:""}}  (src = video, poster = imagen)
+     reel: [{title, src, poster}, ...]  → reproductor con varios videos: uno grande y miniaturas para cambiar de video
+     loop: "assets/videos/archivo.mp4"  → un video que se repite solo, sin sonido y sin controles
+     format: "v" vertical o "h" horizontal */
+  services: [
+    {title:"Videos verticales", format:"v", fan:true,   /* fan:true = abanico con los primeros 3 videos verticales (format:"v") de la lista "videos" */
+     desc:"Shorts, TikToks y Reels con cortes rápidos, subtítulos y efectos pensados para que la gente vea el video hasta el final.",
+     tags:["Cortes y ritmo","Subtítulos","Efectos","Formato 9:16"],
+     example:{src:"", poster:"", yt:""}},
+    {title:"Motion graphics", format:"h",
+     desc:"Animaciones para tus videos: títulos, textos animados, popups, mapas y gráficos que resaltan lo que cuentas.",
+     tags:["Texto animado","Animación de canales","Overlays y popups","Mapas"],
+     reel:[
+       {title:"Salón de mejores setups", src:"assets/videos/motion.mp4",            poster:"assets/posters/motion-1.jpg"},
+       {title:"Spotify · W Sound",   src:"assets/videos/motion-wsound.mp4",     poster:"assets/posters/motion-wsound.jpg"},
+       {title:"Pelicanger Streams",  src:"assets/videos/motion-pelicanger.mp4", poster:"assets/posters/motion-pelicanger.jpg"},
+       {title:"WestCOL Exclusive",   src:"assets/videos/motion-westcol.mp4",    poster:"assets/posters/motion-westcol.jpg"}
+     ]},
+    {title:"Colorimetría", format:"h",
+     desc:"Corrección y color grading para que tus videos se vean limpios, con estilo y un look consistente.",
+     tags:["Corrección de color","Color grading","Look consistente"],
+     loop:"assets/videos/color.mp4"}
+  ],
+  // img: foto del creador en la carpeta assets/ (si no existe, se muestra la inicial)
+  clients: [
+    {name:"WestCOL",   img:"assets/westcol.jpg"},
+    {name:"Aida Victoria Merlano", img:"assets/aida.jpg"},
+    {name:"Pelicanger", img:"assets/pelicanger.jpg"},
+    {name:"Lebriah",   img:"assets/lebriah.jpg"},
+    {name:"El Muñe",   img:"assets/elmune.jpg"},
+    {name:"SoySpeedy", img:"assets/soyspeedy.jpg"},
+    {name:"La Parce",  img:"assets/laparce.jpg"},
+    {name:"Say_Guz",   img:"assets/sayguz.jpg"},
+    {name:"MandarriaXL", img:"assets/mandarriaxl.jpg"}
+  ],
+  /* Videos. format: "h" (horizontal) o "v" (vertical)
+     src:    archivo corto para la vista previa y reproducción (ej. "assets/videos/westcol.mp4")
+     poster: imagen de portada (opcional)
+     yt:     ID de YouTube si prefieres incrustarlo en vez de usar un archivo (opcional) */
+  // Opcional: clave de la API de YouTube para que las visitas se actualicen solas (ver instrucciones).
+  // Si la dejas vacía, se muestran las visitas que escribas en "views" de cada video.
+  apiKey: "",
+  // Apartados de los videos horizontales, en el orden en que salen. En cada video, cat dice a cuál pertenece
+  categorias: [
+    {id:"vlogs",        name:"Vlogs"},
+    {id:"gaming",       name:"Gaming"},
+    {id:"documentales", name:"Documentales"},
+    {id:"reacciones",   name:"Reacciones"}
+  ],
+  /* views: número (ej. 384834) o texto (ej. "1.2M visitas") */
+  videos: [
+    {title:"VOLVIÓ EL MEJOR IMPOSTOR 😈 | Lockdown Protocol con gente de éxito", client:"Pelicanger", views:"171 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=XGtHThngt0w", cat:"gaming"},
+    {title:"VUELVE LA MEJOR SQUAD COLOMBIANA 😱🇨🇴", client:"Pelicanger", views:"128 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=7UVf0ggGJXM", cat:"gaming"},
+    {title:"EL REGRESO DEL TUCANAZO DEL GOL Y EL CAMPANAZO DEL GOL 😍", client:"Pelicanger", views:"400 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=iHJL2g5adLE", cat:"gaming"},
+    {title:"El Turno de Noche Más TURBIO en una Gasolinera…", client:"MandarriaXL", views:"4.4 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=eH6utV6T4mo", cat:"gaming"},
+    {title:"Mi Hermana Encontró un Juego… y Despertó ALGO", client:"MandarriaXL", views:"2.7 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=3oKMgWPTlpQ", cat:"gaming"},
+    {title:"Me cansé de ser POBRE en GTA 6", client:"MandarriaXL", views:"778 visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=U2f9U_emzSw", cat:"gaming"},
+    {title:"JUGAMOS ESCONDITE EN \"MI NUEVA MANSIÓN\" 😱", client:"Pelicanger", views:"1.6 millones de visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=-yWaQR3GpWk", cat:"vlogs"},
+    {title:"PRIMERA VEZ DE SAMULX EN COLOMBIA | WESTCOL EXCLUSIVE", client:"WestCOL", views:"767 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=nug3h47QoTY", cat:"vlogs"},
+    {title:"EL DÍA DE LA VELADA DEL AÑO VI | WESTCOL EXCLUSIVE", client:"WestCOL", views:"1.4 millones de visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=8pEVjNqCrMA", cat:"vlogs"},
+    {title:"GASTÉ MUCHO DINERO EN ESTE VÍDEO | WESTCOL CHINA TOUR EP. 6", client:"WestCOL", views:"1.2 millones de visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=abpRE-6BsfQ", cat:"vlogs"},
+    {title:"EL ATERRADOR CASO DEL COLLAR BOMBA | Desglosando el Iceberg de Colombia", client:"Pelicanger", views:"272 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=L689VLStZw4", cat:"documentales"},
+    {title:"Perú, perdóname 😭 - lebriah", client:"Lebriah", views:"311 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=YOLjw8qPq5s", cat:"vlogs"},
+    {title:"Un Fin de Semana en Cartagena con Los Brodis 🥵 | Epic Vlog", client:"Pelicanger", views:"306 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=7q_UDUy89L0", cat:"vlogs"},
+    {title:"HISTORIAS PARANORMALES CON EVIDENCIA de Mis Seguidores 😰 (Con Mi Novia)", client:"Pelicanger", views:"553 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ZIsIDcrJ5tc", cat:"reacciones"},
+    {title:"CALIFICANDO SUS OUTFITS DEL 24 DE DICIEMBRE🎄| Pelicanger", client:"Pelicanger", views:"428 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=ir13bdvsNwk", cat:"reacciones"},
+    {title:"Le Dañé La Vida a un Seguidor 😨 | Pelicanger Entrando a Whatsapp de Seguidores", client:"Pelicanger", views:"467 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=m7QvGYj3PGc", cat:"reacciones"},
+    {title:"Salva 1 Canción de BAD BUNNY 😰 | Pelicanger reaccionando a PlayQuiz", client:"Pelicanger", views:"214 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=AInJyfsv3dA", cat:"reacciones"},
+    {title:"LE FUE INFIEL CON UNA SANDÍA 😂 | Pelicanger Reaccionando a Caso Cerrado", client:"Pelicanger", views:"867 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=wlnKYrdZjoU", cat:"reacciones"},
+    {title:"REACCIONANDO A EL ICEBERG DE LA INDIA 💀 | Pelicanger", client:"Pelicanger", views:"769 mil visitas", fixedTitle:true, format:"h", src:"", poster:"", yt:"https://www.youtube.com/watch?v=1JemPXbNfbI", cat:"reacciones"},
+    // Verticales: los 3 primeros van en la baraja y todos salen en la galería
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-01.mp4", poster:"assets/posters/short-01.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-02.mp4", poster:"assets/posters/short-02.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-03.mp4", poster:"assets/posters/short-03.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-04.mp4", poster:"assets/posters/short-04.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-05.mp4", poster:"assets/posters/short-05.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-06.mp4", poster:"assets/posters/short-06.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-07.mp4", poster:"assets/posters/short-07.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-08.mp4", poster:"assets/posters/short-08.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-09.mp4", poster:"assets/posters/short-09.jpg", yt:""},
+    {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"assets/videos/short-10.mp4", poster:"assets/posters/short-10.jpg", yt:""}
+    // Vertical (Shorts): {title:"", client:"", views:"", fixedTitle:true, format:"v", src:"", poster:"", yt:"https://www.youtube.com/shorts/XXXXXXXXXXX"}
+  ],
+  intros: [
+    {title:"Intro Lebriah", src:"assets/videos/intro-01.mp4", poster:"assets/posters/intro-01.jpg"},
+    {title:"Intro Pelicanger", src:"assets/videos/intro-02.mp4", poster:"assets/posters/intro-02.jpg"}
+  ],
+  email: "puvelato.contacto@gmail.com",
+  links: [
+    {label:"WhatsApp",  url:"https://wa.link/e3qly3"},
+    {label:"Instagram", url:"https://instagram.com/puvelato"}
+  ]
+};
+/* ================================================ */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2D8CFF"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+$("lead").textContent = DATA.lead;
+$("about").innerHTML = DATA.about.map(p => "<p>" + esc(p) + "</p>").join("");
+$("tools").innerHTML = (DATA.tools||[]).map(t => '<div class="tool rv"><div class="tool-ic" aria-hidden="true">' + esc(t.icon) + '</div><div><b>' + esc(t.name) + '</b><div class="tool-lv"><span class="tool-dots" aria-hidden="true">' + [1,2,3,4,5].map(i => '<i class="' + (i <= t.level ? "on" : "") + '"></i>').join("") + '</span>' + esc(t.levelText) + '</div></div></div>').join("");
+$("stats").innerHTML = DATA.stats.map(s => '<div class="stat"><b>' + esc(s.t) + "</b><span>" + esc(s.d) + "</span></div>").join("");
+
+$("board").innerHTML = DATA.clients.map(c =>
+  '<div class="pol rv" style="transition-delay:' + (DATA.clients.indexOf(c) % 4) * 80 + 'ms"><div class="ph">' + esc(c.name[0]) + '<img src="' + esc(c.img) + '" alt="' + esc(c.name) + '" loading="lazy" onerror="this.remove()" onload="this.style.opacity=1"></div>' +
+  '<div class="nm">' + esc(c.name) + check + "</div></div>").join("");
+
+// Acepta el link completo de YouTube (normal, corto o Shorts) o solo el ID
+const ytId = s => { const m = String(s).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : String(s).trim(); };
+function card(v, i, n = i){
+  const poster = v.poster || (v.yt ? "https://img.youtube.com/vi/" + ytId(v.yt) + "/hqdefault.jpg" : "");
+  const media = v.src ? '<video muted loop playsinline preload="none"' + (poster ? ' poster="' + esc(poster) + '"' : "") + ' src="' + esc(v.src) + '"></video>'
+              : poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy">' : "";
+  return '<div class="vitem rv" style="transition-delay:' + (n % 4) * 80 + 'ms"><button class="vcard" data-i="' + i + '">' + media + '<i class="pl"></i><span class="t">' + esc(v.title || (v.yt ? "Ver video" : "")) + '</span></button><p class="vmeta"></p></div>';
+}
+// Horizontales por apartado (los que no tengan una cat de la lista salen al final, en "Más videos")
+const cats = DATA.categorias || [];
+$("vh").innerHTML = [...cats, {id:null, name:"Más videos"}].map(c => {
+  const list = DATA.videos.map((v,i) => ({v,i})).filter(x => x.v.format === "h" && (c.id ? x.v.cat === c.id : !cats.some(k => k.id === x.v.cat)));
+  return list.length ? "<h3>" + esc(c.name) + '</h3><div class="vgrid">' + list.map((x,n) => card(x.v, x.i, n)).join("") + "</div>" : "";
+}).join("");
+$("vv").innerHTML = DATA.verticalesEnVideos ? DATA.videos.map((v,i) => v.format === "v" ? card(v,i) : "").join("") : "";   // false = los verticales solo salen en la baraja y su galería
+
+// Abanico de videos verticales: pasa el mouse para abrirlo, haz clic para ver todos
+const shorts = DATA.videos.map((v, i) => ({v, i})).filter(x => x.v.format === "v");
+function fanHTML(){
+  const bg = ["linear-gradient(160deg,var(--pink),var(--blue))", "linear-gradient(160deg,var(--blue),#222222)", "linear-gradient(160deg,var(--orange),var(--pink))"];
+  const cards = [0, 1, 2].map(k => {
+    const v = shorts[k] && shorts[k].v;
+    let inner = '<div class="fake" style="background:' + bg[k] + '"></div>';
+    if (v) {
+      const poster = v.poster || (v.yt ? "https://img.youtube.com/vi/" + ytId(v.yt) + "/hqdefault.jpg" : "");
+      inner = v.src ? '<video muted loop playsinline preload="metadata"' + (poster ? ' poster="' + esc(poster) + '"' : "") + ' src="' + esc(v.src) + '"></video>'
+            : poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy">' : inner;
+    }
+    return '<div class="fc c' + k + '"' + (v && v.yt && !v.src ? ' data-yt="' + esc(ytId(v.yt)) + '"' : "") + ">" + inner + "</div>";
+  }).join("");
+  const has = shorts.length > 0;
+  return '<div class="fan' + (has ? " has" : "") + '"' + (has ? ' tabindex="0" role="button" aria-label="Ver más videos verticales"' : "") + ">" + cards +
+    '<span class="fan-cta">' + (has ? "Ver más videos" : "Próximamente") + "</span></div>";
+}
+
+// Reproductor de varios videos: uno grande + miniaturas (cambia solo al terminar cada video)
+function reelHTML(items, si){
+  return '<div class="reel" data-si="' + si + '"><div class="reel-main" role="button" tabindex="0" aria-label="Ver con sonido">' +
+    '<video muted playsinline preload="metadata" poster="' + esc(items[0].poster || "") + '" src="' + esc(items[0].src) + '"></video>' +
+    '<span class="reel-tag">' + esc(items[0].title || "") + '</span><span class="reel-hint">Clic para ver con sonido</span><i class="reel-bar"><b></b></i></div>' +
+    '<div class="reel-strip">' + items.map((it, k) => '<button class="reel-th' + (k === 0 ? " on" : "") + '" data-k="' + k + '" aria-label="' + esc(it.title || "Proyecto " + (k + 1)) + '">' +
+      (it.poster ? '<img src="' + esc(it.poster) + '" alt="" loading="lazy">' : "") + "<span>" + esc(it.title || "") + "</span></button>").join("") + "</div></div>";
+}
+function initReel(el, items){
+  const v = el.querySelector("video"), main = el.querySelector(".reel-main"), tag = el.querySelector(".reel-tag"), bar = el.querySelector(".reel-bar b");
+  const ths = [...el.querySelectorAll(".reel-th")];
+  let cur = 0, visible = false;
+  tag.hidden = !items[0].title;
+  const show = k => {
+    cur = (k + items.length) % items.length;
+    const it = items[cur];
+    v.poster = it.poster || ""; v.src = it.src; v.load();
+    ths.forEach((t, j) => t.classList.toggle("on", j === cur));
+    tag.textContent = it.title || ""; tag.hidden = !it.title;
+    tag.classList.remove("swap"); void tag.offsetWidth; tag.classList.add("swap");
+    bar.style.width = "0%";
+    if (visible) v.play().catch(() => {});
+  };
+  v.addEventListener("timeupdate", () => { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100) + "%"; });
+  v.addEventListener("ended", () => show(cur + 1));
+  ths.forEach((t, j) => t.addEventListener("click", () => show(j)));
+  const open = () => {
+    const it = items[cur]; v.pause();
+    dlg.classList.remove("vert");
+    player.innerHTML = '<video src="' + esc(it.src) + '" controls autoplay playsinline></video>';
+    dlg.showModal();
+  };
+  main.addEventListener("click", open);
+  main.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  document.addEventListener("close", e => { if (e.target.id === "dlg" && visible) v.play().catch(() => {}); }, true);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) v.play().catch(() => {}); else v.pause(); }, {threshold: .35}).observe(el);
+}
+
+// Servicios con ejemplo
+function layer(m, cls){
+  return '<div class="lay ' + cls + '">' + (m && m.src ? '<video muted loop playsinline autoplay preload="metadata" src="' + esc(m.src) + '"></video>'
+    : m && m.poster ? '<img src="' + esc(m.poster) + '" alt="" loading="lazy">' : '<div class="fake"></div>') + "</div>";
+}
+function serviceMedia(sv, i){
+  if (sv.fan) return fanHTML();
+  if (sv.reel) return reelHTML(sv.reel, i);
+  if (sv.loop) return '<div class="vloop"><video autoplay muted loop playsinline preload="auto" src="' + esc(sv.loop) + '"></video></div>';
+  if (sv.compare) return '<div class="cmp">' + layer(sv.compare.after, "a") + layer(sv.compare.before, "b") +
+    '<span class="cl cb">ANTES</span><span class="cl ca">DESPUÉS</span>' +
+    '<div class="cmp-h" tabindex="0" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div></div>';
+  const ex = sv.example || {};
+  const poster = ex.poster || (ex.yt ? "https://img.youtube.com/vi/" + ytId(ex.yt) + "/hqdefault.jpg" : "");
+  if (!ex.src && !ex.yt && !poster) return '<div class="ex-empty">Ejemplo próximamente</div>';
+  const media = ex.src ? '<video muted loop playsinline autoplay preload="metadata"' + (poster ? ' poster="' + esc(poster) + '"' : "") + ' src="' + esc(ex.src) + '"></video>'
+              : '<img src="' + esc(poster) + '" alt="" loading="lazy">';
+  return '<button class="vcard" data-s="' + i + '" data-auto="1" aria-label="Ver ejemplo: ' + esc(sv.title) + '">' + media + '<i class="pl"></i></button>';
+}
+$("services").innerHTML = DATA.services.map((sv, i) =>
+  '<article class="svc rv' + (sv.reel ? " wide" : "") + '"><div class="svc-t"><span class="svc-n">' + String(i + 1).padStart(2, "0") + "</span><h3>" + esc(sv.title) + "</h3><p>" + esc(sv.desc) +
+  '</p><ul class="tags">' + (sv.tags || []).map(t => "<li>" + esc(t) + "</li>").join("") + '</ul></div><div class="svc-media' + (sv.format === "v" ? " v" : "") + (sv.fan ? " fan-on" : "") + '">' + serviceMedia(sv, i) + "</div></article>").join("");
+
+// Control del antes/después (arrastrar o usar las flechas del teclado)
+function initCmp(el){
+  const h = el.querySelector(".cmp-h");
+  const set = p => { p = Math.max(0, Math.min(100, p)); el.style.setProperty("--p", p + "%"); h.setAttribute("aria-valuenow", Math.round(p)); };
+  const move = e => { const r = el.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); move(e); el.onpointermove = move; });
+  const up = () => { el.onpointermove = null; };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  h.addEventListener("keydown", e => {
+    const cur = parseFloat(el.style.getPropertyValue("--p")) || 50;
+    if (e.key === "ArrowLeft") { set(cur - 5); e.preventDefault(); }
+    if (e.key === "ArrowRight") { set(cur + 5); e.preventDefault(); }
+  });
+  const vs = el.querySelectorAll("video");   // mantiene los dos videos sincronizados
+  if (vs.length === 2) vs[0].addEventListener("timeupdate", () => { if (Math.abs(vs[1].currentTime - vs[0].currentTime) > .25) vs[1].currentTime = vs[0].currentTime; });
+}
+document.querySelectorAll(".cmp").forEach(initCmp);
+document.querySelectorAll(".reel").forEach(el => initReel(el, DATA.services[+el.dataset.si].reel));
+
+// Galería de todos los videos verticales + comportamiento del abanico
+$("galGrid").innerHTML = shorts.map(x => card(x.v, x.i)).join("");
+const gal = $("gal");
+const closeGal = () => { if (!gal.open || gal.classList.contains("out")) return; gal.classList.add("out"); setTimeout(() => { gal.close(); gal.classList.remove("out"); }, 200); };
+$("galx").onclick = closeGal;
+gal.addEventListener("cancel", e => { e.preventDefault(); closeGal(); });
+gal.addEventListener("click", e => { if (e.target === gal) closeGal(); });
+document.querySelectorAll(".fan").forEach(f => {
+  const play = () => f.querySelectorAll(".fc").forEach(c => {
+    const v = c.querySelector("video");
+    if (v) v.play().catch(() => {});
+    else if (c.dataset.yt && !c.querySelector("iframe"))
+      c.insertAdjacentHTML("beforeend", '<iframe src="https://www.youtube.com/embed/' + c.dataset.yt + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + c.dataset.yt + '&playsinline=1&rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>');
+  });
+  const stop = () => f.querySelectorAll(".fc").forEach(c => {
+    const v = c.querySelector("video"); if (v) { v.pause(); v.currentTime = 0; }
+    const i = c.querySelector("iframe"); if (i) i.remove();
+  });
+  f.addEventListener("mouseenter", play); f.addEventListener("mouseleave", stop);
+  f.addEventListener("focus", play); f.addEventListener("blur", stop);
+  if (matchMedia("(hover: none)").matches) { f.classList.add("open"); play(); }   // en celular el abanico ya va abierto
+  const go = () => { if (shorts.length) gal.showModal(); };
+  f.addEventListener("click", go);
+  f.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+});
+
+// Línea de datos de cada video: creador · visitas
+const fmtViews = n => new Intl.NumberFormat("es", {notation:"compact", maximumFractionDigits:1}).format(n) + " visitas";
+const eye = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function meta(i){
+  const v = DATA.videos[i], hasViews = v.views !== undefined && v.views !== "";
+  document.querySelectorAll('.vcard[data-i="' + i + '"]').forEach(b => {
+    const el = b.nextElementSibling; if (!el) return;
+    el.innerHTML = (v.client ? '<span class="who">' + esc(v.client) + "</span>" : "") +
+      (hasViews ? '<span class="views">' + eye + esc(typeof v.views === "number" ? fmtViews(v.views) : v.views) + "</span>" : "");
+    el.hidden = !el.innerHTML;
+  });
+}
+DATA.videos.forEach((v, i) => meta(i));
+
+// Visitas automáticas con la API de YouTube (solo si pusiste apiKey)
+if (DATA.apiKey) {
+  const ids = DATA.videos.filter(v => v.yt).map(v => ytId(v.yt));
+  fetch("https://www.googleapis.com/youtube/v3/videos?part=statistics&id=" + ids.join(",") + "&key=" + encodeURIComponent(DATA.apiKey))
+    .then(r => r.json())
+    .then(d => (d.items || []).forEach(it => {
+      DATA.videos.forEach((v, i) => { if (v.yt && ytId(v.yt) === it.id) { v.views = +it.statistics.viewCount; meta(i); } });
+    }))
+    .catch(() => {});
+}
+
+// Al abrir la página, el título de cada video de YouTube se actualiza con el título real de YouTube
+DATA.videos.forEach((v, i) => {
+  if (!v.yt || v.fixedTitle) return; // el título real lo trae YouTube; pon fixedTitle:true para dejar el tuyo
+  fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + ytId(v.yt)))
+    .then(r => r.json())
+    .then(d => {
+      v.title = d.title;
+      document.querySelectorAll('.vcard[data-i="' + i + '"] .t').forEach(el => { if (el.firstChild) el.firstChild.textContent = d.title; });
+    })
+    .catch(() => {});
+});
+
+// Si no hay ningún video, se oculta toda la sección (y su enlace del menú)
+if (!DATA.videos.length) {
+  $("videos").hidden = true;
+  const nav = document.querySelector('nav a[href="#videos"]'); if (nav) nav.hidden = true;
+  const cta = document.querySelector('.cta a[href="#videos"]'); if (cta) cta.hidden = true;
+}
+// Oculta las secciones que no tienen videos
+[["vv"]].forEach(([id]) => { const g = $(id); if (!g.children.length) { g.previousElementSibling.hidden = true; g.hidden = true; } });
+
+// Vista previa al pasar el cursor
+document.querySelectorAll(".vcard").forEach(b => {
+  const vid = b.querySelector("video");
+  if (!vid || b.dataset.auto) return;
+  b.addEventListener("mouseenter", () => vid.play().catch(() => {}));
+  b.addEventListener("mouseleave", () => { vid.pause(); vid.currentTime = 0; });
+});
+
+// Reproductor en ventana
+const dlg = $("dlg"), player = $("player");
+document.addEventListener("click", e => {
+  const b = e.target.closest(".vcard"); if (!b) return;
+  const sv = b.dataset.s !== undefined ? DATA.services[+b.dataset.s] : null;
+  const v = sv ? Object.assign({}, sv.example, {title: sv.title, format: sv.format}) : DATA.videos[+b.dataset.i];
+  if (!v.yt && !v.src) return;
+  dlg.classList.toggle("vert", v.format === "v");
+  player.innerHTML = v.yt
+    ? '<iframe src="https://www.youtube.com/embed/' + esc(ytId(v.yt)) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="' + esc(v.title) + '"></iframe>'
+    : '<video src="' + esc(v.src) + '" controls autoplay playsinline></video>';
+  dlg.showModal();
+});
+const stop = () => { player.innerHTML = ""; };
+const closeDlg = () => { if (!dlg.open || dlg.classList.contains("out")) return; dlg.classList.add("out"); setTimeout(() => { dlg.close(); dlg.classList.remove("out"); }, 200); };
+$("close").onclick = closeDlg;
+dlg.addEventListener("cancel", e => { e.preventDefault(); closeDlg(); });
+dlg.addEventListener("close", stop);
+dlg.addEventListener("click", e => { if (e.target === dlg) closeDlg(); });
+
+$("mail").textContent = DATA.email;
+$("mail").href = "mailto:" + DATA.email;
+$("links").innerHTML = DATA.links.map(l => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>").join("");
+$("foot").textContent = "© " + new Date().getFullYear() + " Puvelato · Midline CO";
+
+// Contador de visitas totales: sube de 0 al total y luego avanza de a poco
+const vt = $("vt"), fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+let total = DATA.totalViews;
+function ticks(){
+  setTimeout(() => {
+    total += 1 + Math.floor(Math.random() * 4);
+    vt.textContent = fmtN(total);
+    vt.classList.remove("tick"); void vt.offsetWidth; vt.classList.add("tick");
+    ticks();
+  }, 1200 + Math.random() * 2400);
+}
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) vt.textContent = fmtN(total);
+else {
+  const t0 = performance.now(), D = 2000, base = total;
+  (function step(t){
+    const p = Math.min(1, (t - t0) / D);
+    vt.textContent = fmtN(Math.round(base * (1 - Math.pow(1 - p, 4))));
+    if (p < 1) requestAnimationFrame(step); else ticks();
+  })(t0);
+}
+
+// Animación de aparición al hacer scroll
+document.querySelectorAll("h2,.sub,.hint,h3,.stat,.about p,.contact .mail,.links").forEach(el => el.classList.add("rv"));
+const rvs = document.querySelectorAll(".rv");
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const t = e.target; t.classList.add("in"); io.unobserve(t);
+    setTimeout(() => { t.style.transitionDelay = ""; }, 1000);
+  }), {threshold: .12});
+  rvs.forEach(el => io.observe(el));
+} else rvs.forEach(el => el.classList.add("in"));
+
+/* ---------- Cotiza por WhatsApp ---------- */
+(function(){
+  const w = (DATA.links||[]).find(l => /whatsapp/i.test(l.label));
+  $("qBtn").href = w ? w.url : "https://wa.me/573006961246";
+})();
+
+/* ---------- Intros ---------- */
+(function(){
+  const list = DATA.intros || [], grid = $("introGrid");
+  if (!list.length){ $("intros").hidden = true; const n = document.querySelector('nav a[href="#intros"]'); if (n) n.hidden = true; return; }
+  grid.innerHTML = list.map((it,i)=>'<div class="reel-main" role="button" tabindex="0" data-i="'+i+'" aria-label="Ver '+esc(it.title)+' con sonido"><video src="'+esc(it.src)+'" poster="'+esc(it.poster||"")+'" muted loop playsinline preload="metadata"></video><span class="reel-tag">'+esc(it.title)+'</span><span class="reel-hint">Clic para ver con sonido</span></div>').join("");
+  const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target.querySelector("video"); if (e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }), {threshold:.35});
+  grid.querySelectorAll(".reel-main").forEach(m => {
+    io.observe(m);
+    const open = () => { m.querySelector("video").pause(); dlg.classList.remove("vert"); player.innerHTML = '<video src="'+esc(list[+m.dataset.i].src)+'" controls autoplay playsinline></video>'; dlg.showModal(); };
+    m.addEventListener("click", open);
+    m.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
+  });
+  dlg.addEventListener("close", () => grid.querySelectorAll("video").forEach(v => { const r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) v.play().catch(()=>{}); }));
+})();
+</script>
+</body>
+</html>
